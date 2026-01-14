@@ -1,0 +1,26 @@
+
+services:
+  pipeline:
+    container_name: pipeline
+    image: pipeline:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    volumes:
+      - /root/refactored-spoon/generated_outputs:/workspace/generated_outputs
+      - /root/refactored-spoon/generated_outputs/edited:/workspace/generated_outputs/edited
+      - /root/refactored-spoon/generated_outputs/without_background:/workspace/generated_outputs/without_background
+      - /root/refactored-spoon/generated_outputs/rendered_images:/workspace/generated_outputs/rendered_images
+
+    ports:
+      - "10006:10006"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
